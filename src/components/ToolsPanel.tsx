@@ -63,20 +63,25 @@ export default function ToolsPanel({ input, breakdown, onApply }: Props) {
             </span>
           </label>
           <div className="tool__result">
-            <span>Ask for</span>
+            <span>{negotiation.achievable ? "Ask for" : "Reachable ceiling"}</span>
             <strong>{formatINR(negotiation.requiredCtc)}</strong>
             <small>
-              {negotiation.increase > 0
-                ? `+${formatINR(negotiation.increase)} (${formatPercent(
-                    negotiation.increasePercent / 100
-                  )}) on your current CTC`
-                : "Your current CTC already clears this target."}
+              {!negotiation.achievable
+                ? `Even ₹${formatINR(
+                    negotiation.requiredCtc
+                  )} CTC stays below ${formatINR(
+                    negotiation.targetMonthlyTakeHome
+                  )}/mo under these assumptions.`
+                : negotiation.increase > 0
+                  ? `+${formatINR(negotiation.increase)} (${formatPercent(
+                      negotiation.increasePercent / 100
+                    )}) on your current CTC`
+                  : "Your current CTC already clears this target."}
             </small>
           </div>
           {!negotiation.achievable ? (
             <p className="note">
-              That target is not reachable under these assumptions. Try a lower
-              number.
+              Try a lower target. The search stops at ₹10 crore CTC.
             </p>
           ) : null}
         </article>
@@ -112,7 +117,7 @@ export default function ToolsPanel({ input, breakdown, onApply }: Props) {
           <div className="tool__head">
             <div>
               <h3>Structure optimiser</h3>
-              <p>Basic salary and NPS change how much tax and PF you pay.</p>
+              <p>Basic salary changes how much PF and tax you pay, and how much is left in cash.</p>
             </div>
             <div className="segmented segmented--compact" role="group" aria-label="Optimiser goal">
               <button
@@ -149,11 +154,8 @@ export default function ToolsPanel({ input, breakdown, onApply }: Props) {
               <span>Optimised</span>
               <strong>{formatINR(bestValue)}</strong>
               <small>
-                {Math.round(optimiser.best.basicPercent * 100)}% basic
-                {optimiser.best.nps > 0
-                  ? ` · ${formatINR(optimiser.best.nps)} NPS`
-                  : ""}{" "}
-                · {formatINR(optimiser.best.monthlyTakeHome)}/mo in hand
+                {Math.round(optimiser.best.basicPercent * 100)}% basic ·{" "}
+                {formatINR(optimiser.best.monthlyTakeHome)}/mo in hand
               </small>
             </div>
             <div>

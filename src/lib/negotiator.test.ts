@@ -33,6 +33,16 @@ describe("ctcForMonthlyTakeHome", () => {
     const result = ctcForMonthlyTakeHome(DEFAULT_INPUT, 50_000_000);
     expect(result.achievable).toBe(false);
   });
+
+  it("stays finite when the starting CTC is zero", () => {
+    const result = ctcForMonthlyTakeHome(
+      { ...DEFAULT_INPUT, annualCtc: 0 },
+      50_000_000
+    );
+    expect(result.achievable).toBe(false);
+    expect(Number.isFinite(result.increasePercent)).toBe(true);
+    expect(Number.isFinite(result.increase)).toBe(true);
+  });
 });
 
 describe("raiseImpact", () => {

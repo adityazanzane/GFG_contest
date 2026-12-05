@@ -44,11 +44,13 @@ export function ctcForMonthlyTakeHome(
   let high = Math.max(SEARCH_CEILING, input.annualCtc * 4);
 
   if (computeSalary({ ...input, annualCtc: high }).monthlyTakeHome < target) {
+    const increase = high - input.annualCtc;
     return {
       targetMonthlyTakeHome: target,
       requiredCtc: high,
-      increase: high - input.annualCtc,
-      increasePercent: ((high - input.annualCtc) / input.annualCtc) * 100,
+      increase,
+      increasePercent:
+        input.annualCtc > 0 ? (increase / input.annualCtc) * 100 : 0,
       achievable: false,
     };
   }
