@@ -198,6 +198,37 @@ Keep it proportionate: no dashboards, no bots, no services to maintain.
 
 **Done when:** the quality gates run without a human remembering them.
 
+## Codex capability map
+
+| Capability | Where it is used | Why it fits |
+|---|---|---|
+| Repository reading / `AGENTS.md` | Every session starts by loading repo rules | Keeps the privacy and purity constraints in force without repeating them |
+| Plan mode | Understand and Plan stages | Forces a written model and an approval gate before code |
+| Terminal execution | Build, Verify, Ship | Tests and builds are the evidence; Codex runs them, not the human |
+| Test-first edits | Build stage | A failing test is the acceptance criterion |
+| Browser / screenshot review | Verify and Review | Confirms the rendered number, not just the unit test |
+| Code review | Review stage | Finds misleading copy and edge cases the author is blind to |
+| Multi-file refactor | Build (80CCD(2)) | Touches engine, types, UI, tests and docs in one coherent change |
+| CI authoring | Automate | Encodes the quality gates so they survive the author |
+
+## Model and reasoning-effort discipline
+
+Reasoning effort is a budget. Spend it where a wrong answer is expensive.
+
+| Stage | Effort | Model choice | Rationale |
+|---|---|---|---|
+| Understand | High | Strongest reasoning model | Reading five modules and reconciling docs with code is where misreads compound |
+| Plan | High | Strongest reasoning model | The plan fixes formulas and edge cases before code exists |
+| Build (tax logic) | High | Strong reasoning model | Money maths, order of operations, rounding |
+| Build (UI copy/CSS) | Medium | Fast model | Cheap to inspect and revise visually |
+| Verify | High | Strong reasoning model, fresh session | Independence matters; the author's session has confirmation bias |
+| Review | High | Strong reasoning model with a hostile persona | Product lies are harder to see than syntax errors |
+| Document | Low–medium | Fast model | Mechanical once the facts exist; verify links and commands |
+| Ship / Automate | Medium | Fast model | YAML and commands, verified by running them |
+
+Record the effort level and model in each session note. A judge can then see that
+high effort was reserved for irreversible reasoning, not sprayed everywhere.
+
 ## Evidence pack layout
 
 Create a public folder or repository named `payclear-codex-evidence` with:
