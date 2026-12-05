@@ -146,7 +146,7 @@ export default function ToolsPanel({ input, breakdown, onApply }: Props) {
               <span>Now</span>
               <strong>{formatINR(baselineValue)}</strong>
               <small>
-                {Math.round(optimiser.baseline.basicPercent * 100)}% basic ·{" "}
+                {Math.round(optimiser.baseline.basicPercent * 100)}% basic target ·{" "}
                 {formatINR(optimiser.baseline.monthlyTakeHome)}/mo in hand
               </small>
             </div>
@@ -154,7 +154,7 @@ export default function ToolsPanel({ input, breakdown, onApply }: Props) {
               <span>Optimised</span>
               <strong>{formatINR(bestValue)}</strong>
               <small>
-                {Math.round(optimiser.best.basicPercent * 100)}% basic ·{" "}
+                {Math.round(optimiser.best.basicPercent * 100)}% basic target ·{" "}
                 {formatINR(optimiser.best.monthlyTakeHome)}/mo in hand
               </small>
             </div>
@@ -180,14 +180,14 @@ export default function ToolsPanel({ input, breakdown, onApply }: Props) {
               {optimiser.alreadyOptimal ? "Already optimised" : "Apply best structure"}
             </button>
             <span className="tool__hint">
-              Moves basic between 30% and 60%. It never changes your CTC or your
-              NPS choice.
+              Moves the basic target between 30% and 60%. The actual basic may be capped
+              so the CTC components fit the package; your NPS input is not swept.
             </span>
           </div>
           {!isCash ? (
             <p className="note">
-              “Cash + retirement” counts your employee PF and employer PF +
-              gratuity as money you keep. It may lower your monthly take-home on
+              “Cash + retirement” counts employee PF, employer PF, gratuity and employer
+              NPS as retirement value. It may lower your monthly take-home on
               purpose.
             </p>
           ) : null}

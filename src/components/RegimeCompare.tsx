@@ -16,7 +16,7 @@ export default function RegimeCompare({
       <header className="card__head">
         <div>
           <h2>New vs old regime</h2>
-          <p>Same CTC and deductions, two different tax systems.</p>
+          <p>Same CTC and inputs; each regime applies its own deduction rules.</p>
         </div>
         <span className="badge badge--good">
           {formatINR(comparison.annualSavings)}/yr better

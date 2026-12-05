@@ -40,7 +40,7 @@ export default function SlabTable({ breakdown }: { breakdown: SalaryBreakdown })
 
       {rows.length === 0 ? (
         <p className="empty">
-          No taxable income after deductions. That usually means a full rebate.
+          Taxable income is zero, so no income tax is due for this calculation.
         </p>
       ) : (
         <div className="slab-list">

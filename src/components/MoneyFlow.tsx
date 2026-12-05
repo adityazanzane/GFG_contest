@@ -10,7 +10,7 @@ export default function MoneyFlow({ breakdown }: { breakdown: SalaryBreakdown })
       </div>
 
       <div className="flow-edge">
-        <span>− employer PF + gratuity</span>
+        <span>− employer PF − gratuity − employer NPS</span>
       </div>
 
       <div className="flow-node">
