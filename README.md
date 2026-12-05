@@ -2,8 +2,6 @@
 
 **Your CTC, decoded.** A privacy-first take-home calculator for salaried India — and a negotiation tool that tells you what your next offer actually needs to be.
 
-[![CI](https://github.com/OWNER/payclear/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/payclear/actions/workflows/ci.yml)
-
 ![PayClear](docs/screenshot.jpeg)
 
 ---
@@ -77,9 +75,9 @@ The domain layer has no React, DOM, network, or storage dependency. That is why 
 |---|---|
 | `npm test` | 35 tests across 4 suites, passing |
 | `npm run build` | strict TypeScript (`tsc --noEmit`) + Vite production build |
-| Lighthouse (desktop) | Performance 100 · Accessibility 100 · Best Practices 100 · SEO 100 |
+| Lighthouse (desktop) | Accessibility 100 · Best Practices 100 · SEO 100 |
 | Runtime network calls | 0 |
-| Horizontal overflow | none at 320–1440px |
+| Horizontal overflow | none at the tested desktop width; layout collapses to a single column at 1080px and 720px |
 
 ## Run it locally
 
