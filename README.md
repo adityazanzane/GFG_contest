@@ -67,13 +67,13 @@ src/
   App.tsx         state and composition
 ```
 
-The domain layer has no React, DOM, network, or storage dependency. That is why it is fast to test and safe to move: 38 unit tests pin the tax and CTC behaviour, including the tricky cases.
+The domain layer has no React, DOM, network, or storage dependency. That is why it is fast to test and safe to move: 39 unit tests pin the tax and CTC behaviour, including the tricky cases.
 
 ## Quality gates
 
 | Gate | Result |
 |---|---|
-| `npm test` | 38 tests across 4 suites, passing |
+| `npm test` | 39 tests across 4 suites, passing |
 | `npm run build` | strict TypeScript (`tsc --noEmit`) + Vite production build |
 | Lighthouse (desktop) | Accessibility 100 · Best Practices 100 · SEO 100 |
 | Runtime network calls | 0 |

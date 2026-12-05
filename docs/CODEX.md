@@ -16,7 +16,7 @@ honest. It doubles as the index for the public Codex Evidence Pack.
 | **Understand** | What is the problem, who has it, what already exists? | `docs/TAX-RULES.md`, discovery notes in the evidence pack |
 | **Plan** | What is the smallest correct slice, and how will we know it works? | Module boundaries in `src/lib/`, test list in `src/lib/*.test.ts` |
 | **Build** | Implement against the plan, in small verifiable steps. | `src/lib/*.ts`, `src/components/*` |
-| **Verify** | Does it pass tests, build, and real inputs? | `npm test` (38 tests), `npm run build`, Lighthouse 100/100/100 |
+| **Verify** | Does it pass tests, build, and real inputs? | `npm test` (39 tests), `npm run build`, Lighthouse 100/100/100 |
 | **Review** | What is wrong, fragile, or misleading? | Fixes in `optimizer.ts` (NPS removed from the sweep), UI copy that separates tax from cash flow |
 | **Document** | Can a stranger run, trust, and extend it? | `README.md`, `AGENTS.md`, `docs/TAX-RULES.md`, `docs/architecture.svg` |
 | **Ship** | Is it deployed and reproducible? | `dist/` on a static host, CI workflow, release checklist |
@@ -255,7 +255,7 @@ links: a judge who clicks a dead or private link discards the whole pack.
 
 | Metric | How to measure |
 |---|---|
-| Tests | `npm test` — currently 38 across 4 suites |
+| Tests | `npm test` — currently 39 across 4 suites |
 | Bundle | `npm run build` — JS ~77 kB gzipped, CSS ~4 kB gzipped |
 | Lighthouse | desktop run against `npm run preview` |
 | Network calls at runtime | DevTools Network panel, hard reload, zero third-party origins |

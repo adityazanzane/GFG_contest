@@ -88,7 +88,7 @@
   <!-- Tests -->
   <rect class="panel" x="58" y="560" width="650" height="40" rx="10"/>
   <text class="mono" x="76" y="585" font-size="11.5">vitest</text>
-  <text class="small" x="140" y="585" font-size="11">35 tests pinning slabs, rebate, marginal relief, HRA, regime choice, optimiser, negotiator</text>
+  <text class="small" x="140" y="585" font-size="11">39 tests pinning slabs, rebate, marginal relief, HRA, regime choice, optimiser, negotiator</text>
 
   <!-- Arrows -->
   <path class="arrow" d="M322 340 H 396"/>
