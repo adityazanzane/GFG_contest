@@ -1,4 +1,10 @@
-import { maxVariablePay, type SalaryInput } from "../lib/ctc";
+import {
+  maxEmployerNps,
+  maxQualifyingDa,
+  maxVariablePay,
+  normalizeSalaryInput,
+  type SalaryInput,
+} from "../lib/ctc";
 import { formatINR } from "../lib/format";
 
 interface Props {
@@ -93,7 +99,8 @@ function Segmented<T extends string>({
 }
 
 export default function InputPanel({ value, onChange, onReset }: Props) {
-  const patch = (partial: Partial<SalaryInput>) => onChange({ ...value, ...partial });
+  const patch = (partial: Partial<SalaryInput>) =>
+    onChange(normalizeSalaryInput({ ...value, ...partial }));
 
   return (
     <section className="card input-card">
@@ -114,21 +121,13 @@ export default function InputPanel({ value, onChange, onReset }: Props) {
         min={300_000}
         max={50_000_000}
         step={50_000}
-        onChange={(annualCtc) =>
-          patch({
-            annualCtc,
-            variablePay: Math.min(
-              value.variablePay,
-              maxVariablePay({ ...value, annualCtc })
-            ),
-          })
-        }
+        onChange={(annualCtc) => patch({ annualCtc })}
       />
 
       <label className="field">
         <span className="field__top">
           <span className="field__label">Basic salary</span>
-          <span className="field__hint">{Math.round(value.basicPercent * 100)}% of CTC</span>
+          <span className="field__hint">Target {Math.round(value.basicPercent * 100)}% of CTC; capped if needed to fit</span>
         </span>
         <input
           className="slider"
@@ -154,6 +153,36 @@ export default function InputPanel({ value, onChange, onReset }: Props) {
         max={Math.max(0, maxVariablePay(value))}
         step={10_000}
         onChange={(variablePay) => patch({ variablePay })}
+      />
+
+      <MoneyField
+        label="Qualifying DA (annual)"
+        hint="counts in the 80CCD(2) salary limit"
+        value={value.qualifyingDa}
+        min={0}
+        max={maxQualifyingDa(value)}
+        step={5_000}
+        onChange={(qualifyingDa) => patch({ qualifyingDa })}
+      />
+
+      <MoneyField
+        label="Employer NPS (annual)"
+        hint="80CCD(2), part of CTC"
+        value={value.employerNps}
+        min={0}
+        max={maxEmployerNps(value)}
+        step={5_000}
+        onChange={(employerNps) => patch({ employerNps })}
+      />
+
+      <Segmented<SalaryInput["employerCategory"]>
+        label="Employer type for 80CCD(2)"
+        value={value.employerCategory}
+        onChange={(employerCategory) => patch({ employerCategory })}
+        options={[
+          { value: "government", label: "Central / State Govt", hint: "14% old-regime cap" },
+          { value: "other", label: "Other", hint: "10% old-regime cap" },
+        ]}
       />
 
       <hr className="rule" />
@@ -215,8 +244,8 @@ export default function InputPanel({ value, onChange, onReset }: Props) {
         </summary>
         <div className="advanced__body">
           <p className="note">
-            These lower taxable income in the old regime. The contribution
-            itself is not subtracted from the headline take-home.
+            Personal contributions lower taxable income in the old regime. Their
+            amounts are not subtracted from headline take-home.
           </p>
           <MoneyField
             label="80C investments"

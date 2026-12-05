@@ -21,7 +21,7 @@ by a test. This file explains the *why*; the tests prove the *what*.
 - Marginal relief applies just above ₹12,00,000 so that tax cannot exceed the
   income above the threshold.
 - Surcharge is capped at **25%** in this regime.
-- Chapter VI-A deductions (80C, 80D, 80CCD(1B), 24(b)) are **not** available.
+- Chapter VI-A deductions (80C, 80D, 80CCD(1B), 24(b)) are **not** available. Employer contribution under 80CCD(2) remains deductible, up to 14% of salary (basic plus qualifying DA).
 
 Worked check: ₹18,00,000 CTC → ₹16,78,968 gross → ₹10,24,140 taxable after
 employer PF/gratuity, employee PF, professional tax and the ₹75,000 standard
@@ -58,23 +58,23 @@ These reduce taxable income. They are **not** subtracted from the headline
 take-home, because the money is still the user's — it moved from bank balance to
 an investment. The UI states this explicitly.
 
+Employer NPS under section 80CCD(2) is also deductible in the old regime: the cap is 14% of basic plus qualifying DA for Central/State Government employers, and 10% for other employers. Any contribution above the applicable cap remains taxable.
+
 ## 4. CTC decomposition
 
 ```
 CTC
 ├── Basic salary                    basicPercent × CTC (30%–60%)
+├── Qualifying DA                   user input; included in cash gross
 ├── HRA                             50% of basic (metro) / 40% (non-metro)
 ├── Special allowance               balancing figure
 ├── Employer PF                     12% of basic
 ├── Gratuity                        4.81% of basic
+├── Employer NPS                    user input under 80CCD(2)
 └── Variable pay                    user input
 ```
 
-`grossSalary = CTC − employer PF − gratuity`. Variable pay is part of gross and
-of the annual take-home; the monthly in-hand figure spreads it evenly across the
-year, which is the app's modelling assumption (payments are treated as evenly
-spread). When variable pay is entered, it is capped at what remains of CTC after
-basic, HRA, employer PF and gratuity; the remainder becomes special allowance.
+`grossSalary = CTC − employer PF − gratuity − employer NPS`. This is cash gross and includes qualifying DA and variable pay. Employer NPS is added back to salary income before deductions, then the eligible 80CCD(2) amount is deducted in both regimes. The eligible amount is the lesser of the actual contribution and `(basic + qualifying DA) × applicable cap`. Variable pay is capped at the CTC remainder after basic, HRA, employer PF, gratuity, qualifying DA and employer NPS; the remainder becomes special allowance.
 
 Employee deductions from gross:
 
@@ -118,7 +118,7 @@ caps the rate at 25%, which matters above ₹2 crore.
 - Resident, salaried, no business or capital-gains income.
 - Professional tax fixed at ₹2,400; actual amounts vary by state.
 - Gratuity modelled as an annual accrual, not an exit payment.
-- Employer NPS under 80CCD(2) is not modelled.
+- Employer NPS under 80CCD(2) uses the entered contribution, qualifying DA, and employer category to determine the deduction cap.
 - No cess on surcharge edge cases beyond the standard order of operations.
 - HRA assumes rent is paid for all twelve months.
 
@@ -131,6 +131,7 @@ caps the rate at 25%, which matters above ₹2 crore.
 - Section 87A and marginal relief:
   <https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1>
 - EPF contribution rates: <https://www.epfindia.gov.in/>
+- Section 80CCD(2) limits: <https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1>
 - Payment of Gratuity Act, 1972 (4.81% accrual): <https://labour.gov.in/>
 
 Tax law changes. Re-verify before each financial year and update the constants

@@ -26,6 +26,33 @@ const simple: SalaryInput = {
   homeLoanInterest: 0,
 };
 
+describe("CTC reconciliation boundaries", () => {
+  it.each([1, 1_200_000, 50_000_000])(
+    "keeps all components within CTC at metro basic 60%% for CTC %s",
+    (annualCtc) => {
+      const parts = decomposeCtc({
+        ...DEFAULT_INPUT,
+        annualCtc,
+        basicPercent: 0.6,
+        city: "metro",
+        variablePay: annualCtc,
+      });
+      const componentTotal =
+        parts.basic +
+        parts.hra +
+        parts.specialAllowance +
+        parts.employerPf +
+        parts.gratuity +
+        parts.qualifyingDa +
+        parts.employerNps +
+        parts.variablePay;
+
+      expect(componentTotal).toBe(parts.annualCtc);
+      expect(parts.grossSalary + parts.employerContribution).toBe(parts.annualCtc);
+    }
+  );
+});
+
 describe("decomposeCtc", () => {
   it("makes the components add up to CTC exactly", () => {
     const parts = decomposeCtc(DEFAULT_INPUT);
@@ -194,5 +221,95 @@ describe("variable pay", () => {
     });
 
     expect(breakdown.monthlyTakeHome).toBeLessThan(1_800_000 / 12);
+  });
+});
+
+describe("employer NPS under section 80CCD(2)", () => {
+  it("keeps the zero-contribution baseline unchanged", () => {
+    const result = computeSalary({ ...simple, employerNps: 0, qualifyingDa: 0 });
+    expect(result).toMatchObject({
+      employerNps: 0,
+      employerNpsDeduction: 0,
+      taxableIncome: 1_024_140,
+      monthlyTakeHome: 85_395,
+    });
+    expect(computeSalary(DEFAULT_INPUT).monthlyTakeHome).toBe(122_045);
+  });
+
+  it("allows a capped employer contribution in the new regime", () => {
+    const result = computeSalary({ ...simple, employerNps: 60_000 });
+    expect(result).toMatchObject({
+      employerNps: 60_000,
+      employerNpsDeduction: 60_000,
+      taxableIncome: 964_140,
+      tax: { total: 0 },
+      monthlyTakeHome: 80_395,
+    });
+  });
+
+  it("deducts old-regime employer NPS and employee PF within 80C", () => {
+    const result = computeSalary({ ...simple, regime: "old", employerNps: 60_000 });
+    expect(result).toMatchObject({
+      employerNpsDeduction: 60_000,
+      eightyC: 72_000,
+      taxableIncome: 914_740,
+      tax: { total: 99_265.92 },
+      monthlyTakeHome: 72_123,
+    });
+  });
+
+  it("taxes the contribution above an other-employer old-regime cap", () => {
+    const result = computeSalary({ ...simple, regime: "old", employerNps: 84_000 });
+    expect(result).toMatchObject({
+      employerNps: 84_000,
+      employerNpsDeduction: 60_000,
+      taxableIncome: 914_740,
+      tax: { total: 99_265.92 },
+      monthlyTakeHome: 70_123,
+    });
+  });
+
+  it("uses the 14% old-regime cap for a government employer", () => {
+    const result = computeSalary({
+      ...simple,
+      regime: "old",
+      employerCategory: "government",
+      employerNps: 84_000,
+    });
+    expect(result).toMatchObject({
+      employerNpsDeduction: 84_000,
+      taxableIncome: 890_740,
+      tax: { total: 94_273.92 },
+      monthlyTakeHome: 70_539,
+    });
+  });
+
+  it("limits the new-regime deduction to 14% while leaving excess taxable", () => {
+    const result = computeSalary({ ...simple, employerNps: 120_000 });
+    expect(result).toMatchObject({
+      employerNpsDeduction: 84_000,
+      taxableIncome: 940_140,
+      tax: { total: 0 },
+      monthlyTakeHome: 75_395,
+    });
+  });
+
+  it("includes qualifying DA in the salary cap and reconciles CTC", () => {
+    const input = {
+      ...simple,
+      regime: "old" as const,
+      qualifyingDa: 60_000,
+      employerNps: 66_000,
+    };
+    const result = computeSalary(input);
+    const parts = decomposeCtc(input);
+    expect(result).toMatchObject({
+      employerNpsDeduction: 66_000,
+      taxableIncome: 908_740,
+      tax: { total: 98_017.92 },
+      grossSalary: 1_033_140,
+      monthlyTakeHome: 71_727,
+    });
+    expect(parts.basic + parts.hra + parts.specialAllowance + parts.employerPf + parts.gratuity + parts.variablePay + parts.qualifyingDa + parts.employerNps).toBe(1_200_000);
   });
 });

@@ -34,7 +34,26 @@ describe("optimiseStructure", () => {
       nps: result.best.nps,
     });
     expect(result.best.retirement).toBe(
-      breakdown.employeePf + breakdown.employerPf + breakdown.gratuity
+      breakdown.employeePf +
+        breakdown.employerPf +
+        breakdown.gratuity +
+        breakdown.employerNps
     );
+  });
+
+  it("counts employer NPS in retirement value without sweeping it", () => {
+    const input = { ...DEFAULT_INPUT, employerNps: 60_000 };
+    const result = optimiseStructure(input, "totalWealth");
+    const breakdown = computeSalary({
+      ...input,
+      basicPercent: result.best.basicPercent,
+    });
+    expect(result.best.retirement).toBe(
+      breakdown.employeePf +
+        breakdown.employerPf +
+        breakdown.gratuity +
+        breakdown.employerNps
+    );
+    expect(result.best.nps).toBe(input.nps);
   });
 });

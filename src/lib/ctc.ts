@@ -7,6 +7,7 @@ import {
 } from "./tax";
 
 export type City = "metro" | "nonMetro";
+export type EmployerCategory = "government" | "other";
 
 export interface SalaryInput {
   /** Annual cost to company, in rupees. */
@@ -16,6 +17,12 @@ export interface SalaryInput {
   city: City;
   /** Annual variable pay that is part of CTC. */
   variablePay: number;
+  /** Annual dearness allowance qualifying for the 80CCD(2) salary limit. */
+  qualifyingDa: number;
+  /** Annual employer contribution to NPS, included in CTC. */
+  employerNps: number;
+  /** Employer category used for the old-regime 80CCD(2) limit. */
+  employerCategory: EmployerCategory;
   age: number;
   regime: Regime;
   /** Monthly rent actually paid. */
@@ -42,6 +49,9 @@ export const DEFAULT_INPUT: SalaryInput = {
   basicPercent: 0.4,
   city: "metro",
   variablePay: 0,
+  qualifyingDa: 0,
+  employerNps: 0,
+  employerCategory: "other",
   age: 30,
   regime: "new",
   monthlyRent: 25_000,
@@ -73,6 +83,9 @@ export interface SalaryBreakdown {
   specialAllowance: number;
   employerPf: number;
   gratuity: number;
+  qualifyingDa: number;
+  employerNps: number;
+  employerNpsDeduction: number;
   variablePay: number;
   grossSalary: number;
   employeePf: number;
@@ -148,51 +161,144 @@ export function computeHraExemption(
   };
 }
 
-/**
- * Turn a CTC into its components the way a typical Indian offer letter does.
- * Employer PF and gratuity are part of CTC but are not paid monthly; the
- * special allowance absorbs whatever is left so the components add up to CTC.
- */
-export function decomposeCtc(input: SalaryInput) {
-  const annualCtc = Math.max(0, input.annualCtc);
-  const basic = roundRupee(annualCtc * clamp(input.basicPercent, 0, 1));
-  const hra = roundRupee(basic * (input.city === "metro" ? 0.5 : 0.4));
+/** CTC components fixed by basic salary before optional allocations. */
+interface CtcBase {
+  annualCtc: number;
+  basic: number;
+  hra: number;
+  employerPf: number;
+  gratuity: number;
+  remaining: number;
+}
+
+interface Allocations {
+  qualifyingDa: number;
+  employerNps: number;
+  variablePay: number;
+}
+
+function ctcBase(input: SalaryInput): CtcBase {
+  const annualCtc = roundRupee(Math.max(0, input.annualCtc));
+  const desiredBasic = roundRupee(annualCtc * clamp(input.basicPercent, 0, 1));
+  const hraRate = input.city === "metro" ? 0.5 : 0.4;
+  const fixedComponents = (basic: number) =>
+    basic +
+    roundRupee(basic * hraRate) +
+    roundRupee(basic * EMPLOYER_PF_RATE) +
+    roundRupee(basic * GRATUITY_RATE);
+
+  // Keep mandatory salary-structure components inside CTC, including when a
+  // high metro basic percentage makes basic + HRA + PF + gratuity exceed it.
+  let low = 0;
+  let high = desiredBasic;
+  while (low < high) {
+    const candidate = Math.ceil((low + high) / 2);
+    if (fixedComponents(candidate) <= annualCtc) low = candidate;
+    else high = candidate - 1;
+  }
+
+  const basic = low;
+  const hra = roundRupee(basic * hraRate);
   const employerPf = roundRupee(basic * EMPLOYER_PF_RATE);
   const gratuity = roundRupee(basic * GRATUITY_RATE);
-  const variablePay = roundRupee(
-    clamp(input.variablePay, 0, maxVariablePay({ ...input, annualCtc }))
-  );
-  const specialAllowance = Math.max(
-    0,
-    roundRupee(annualCtc - basic - hra - employerPf - gratuity - variablePay)
-  );
-  const grossSalary = basic + hra + specialAllowance + variablePay;
-
   return {
     annualCtc,
     basic,
     hra,
     employerPf,
     gratuity,
-    variablePay,
-    specialAllowance,
-    grossSalary,
-    employerContribution: employerPf + gratuity,
+    remaining: Math.max(0, annualCtc - basic - hra - employerPf - gratuity),
+  };
+}
+
+function allocationsFor(input: SalaryInput, base: CtcBase): Allocations {
+  const qualifyingDa = roundRupee(clamp(input.qualifyingDa, 0, base.remaining));
+  const employerNps = roundRupee(
+    clamp(input.employerNps, 0, Math.max(0, base.remaining - qualifyingDa))
+  );
+  const variablePay = roundRupee(
+    clamp(
+      input.variablePay,
+      0,
+      Math.max(0, base.remaining - qualifyingDa - employerNps)
+    )
+  );
+  return { qualifyingDa, employerNps, variablePay };
+}
+
+/** Maximum qualifying DA available after the other entered CTC components. */
+export function maxQualifyingDa(input: SalaryInput): number {
+  const base = ctcBase(input);
+  return Math.max(
+    0,
+    base.remaining - Math.max(0, input.employerNps) - Math.max(0, input.variablePay)
+  );
+}
+
+/** Maximum employer NPS contribution available within the entered CTC. */
+export function maxEmployerNps(input: SalaryInput): number {
+  const base = ctcBase(input);
+  return Math.max(
+    0,
+    base.remaining - Math.max(0, input.qualifyingDa) - Math.max(0, input.variablePay)
+  );
+}
+
+/** Maximum variable pay available after DA and employer NPS allocations. */
+export function maxVariablePay(input: SalaryInput): number {
+  const base = ctcBase(input);
+  return Math.max(
+    0,
+    base.remaining - Math.max(0, input.qualifyingDa) - Math.max(0, input.employerNps)
+  );
+}
+
+/** Normalize user-entered CTC allocations against the package remainder. */
+export function normalizeSalaryInput(input: SalaryInput): SalaryInput {
+  const base = ctcBase(input);
+  return {
+    ...input,
+    annualCtc: base.annualCtc,
+    ...allocationsFor(input, base),
   };
 }
 
 /**
- * Variable pay is part of CTC, so it cannot exceed what is left after basic,
- * HRA, employer PF and gratuity. Without this cap the components would add up
- * to more than the package itself.
+ * Convert CTC into cash salary and employer-paid retirement components.
+ * Employer PF, gratuity and employer NPS are included in CTC but excluded from
+ * cash gross. Special allowance balances the remaining package.
  */
-export function maxVariablePay(input: SalaryInput): number {
-  const annualCtc = Math.max(0, input.annualCtc);
-  const basic = roundRupee(annualCtc * clamp(input.basicPercent, 0, 1));
-  const hra = roundRupee(basic * (input.city === "metro" ? 0.5 : 0.4));
-  const employerPf = roundRupee(basic * EMPLOYER_PF_RATE);
-  const gratuity = roundRupee(basic * GRATUITY_RATE);
-  return Math.max(0, annualCtc - basic - hra - employerPf - gratuity);
+export function decomposeCtc(input: SalaryInput) {
+  const base = ctcBase(input);
+  const allocations = allocationsFor(input, base);
+  const specialAllowance = Math.max(
+    0,
+    roundRupee(
+      base.remaining -
+        allocations.qualifyingDa -
+        allocations.employerNps -
+        allocations.variablePay
+    )
+  );
+  const grossSalary =
+    base.basic +
+    allocations.qualifyingDa +
+    base.hra +
+    specialAllowance +
+    allocations.variablePay;
+
+  return {
+    annualCtc: base.annualCtc,
+    basic: base.basic,
+    hra: base.hra,
+    employerPf: base.employerPf,
+    gratuity: base.gratuity,
+    ...allocations,
+    specialAllowance,
+    grossSalary,
+    employerContribution:
+      base.employerPf + base.gratuity + allocations.employerNps,
+  };
 }
 
 export function computeSalary(input: SalaryInput): SalaryBreakdown {
@@ -211,6 +317,12 @@ export function computeSalary(input: SalaryInput): SalaryBreakdown {
 
   const standardDeduction =
     input.regime === "new" ? NEW_STANDARD_DEDUCTION : OLD_STANDARD_DEDUCTION;
+  const npsSalary = parts.basic + parts.qualifyingDa;
+  const npsCapRate =
+    input.regime === "new" || input.employerCategory === "government" ? 0.14 : 0.1;
+  const employerNpsDeduction = round2(
+    Math.min(parts.employerNps, npsSalary * npsCapRate)
+  );
 
   // Employee PF counts towards the 80C ceiling; extra investments add to it.
   const eightyC = Math.min(MAX_80C, employeePf + Math.max(0, input.deduction80C));
@@ -227,16 +339,20 @@ export function computeSalary(input: SalaryInput): SalaryBreakdown {
 
   const totalDeductions =
     input.regime === "new"
-      ? standardDeduction
+      ? standardDeduction + employerNpsDeduction
       : standardDeduction +
         professionalTax +
         hraExemption.exempt +
         eightyC +
         eightyD +
         npsDeduction +
-        homeLoanDeduction;
+        homeLoanDeduction +
+        employerNpsDeduction;
 
-  const taxableIncome = Math.max(0, parts.grossSalary - totalDeductions);
+  const taxableIncome = Math.max(
+    0,
+    parts.grossSalary + parts.employerNps - totalDeductions
+  );
   const tax = computeTax(taxableIncome, input.regime, input.age);
 
   const annualTakeHome = Math.max(
@@ -248,6 +364,12 @@ export function computeSalary(input: SalaryInput): SalaryBreakdown {
     { key: "basic", label: "Basic", amount: parts.basic, tone: "basic" },
     { key: "hra", label: "HRA", amount: parts.hra, tone: "hra" },
     {
+      key: "qualifyingDa",
+      label: "Qualifying DA",
+      amount: parts.qualifyingDa,
+      tone: "basic",
+    },
+    {
       key: "special",
       label: "Special allowance",
       amount: parts.specialAllowance,
@@ -257,6 +379,12 @@ export function computeSalary(input: SalaryInput): SalaryBreakdown {
       key: "retirement",
       label: "Employer PF + gratuity",
       amount: parts.employerPf + parts.gratuity,
+      tone: "retirement",
+    },
+    {
+      key: "employerNps",
+      label: "Employer NPS",
+      amount: parts.employerNps,
       tone: "retirement",
     },
     {
@@ -276,6 +404,9 @@ export function computeSalary(input: SalaryInput): SalaryBreakdown {
     specialAllowance: parts.specialAllowance,
     employerPf: parts.employerPf,
     gratuity: parts.gratuity,
+    qualifyingDa: parts.qualifyingDa,
+    employerNps: parts.employerNps,
+    employerNpsDeduction,
     variablePay: parts.variablePay,
     grossSalary: parts.grossSalary,
     employeePf,

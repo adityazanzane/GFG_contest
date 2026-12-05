@@ -1,4 +1,4 @@
-﻿# Plan: employer NPS under section 80CCD(2)
+# Plan: employer NPS under section 80CCD(2)
 
 **Stage 2 — plan only.** This proposes how to add employer contributions to NPS. No implementation or test changes are authorized by this document. Wait for the product owner’s explicit approval before coding.
 
@@ -74,7 +74,7 @@ The statutory deduction cap is not the input maximum. Compute it from `(basic + 
 
 ## Proposed tests with expected numbers
 
-Use this shared fixture unless stated otherwise: CTC ₹12,00,000; basic 50% (₹6,00,000); metro; rent ₹0; age 30; employee PF ₹72,000; employer PF ₹72,000; gratuity ₹28,860; HRA ₹3,00,000; no variable pay or voluntary deductions. The pre-NPS cash gross is ₹10,99,140. `simple` in `src/lib/ctc.test.ts` already has these settings.
+Use this shared fixture unless stated otherwise: CTC ₹12,00,000; basic 50% (₹6,00,000); metro; rent ₹0; age 30; employee PF ₹72,000; employer PF ₹72,000; gratuity ₹28,860; HRA ₹3,00,000; no variable pay or voluntary deductions. The pre-NPS cash gross is ₹10,99,140. In old-regime cases, existing 80C includes employee PF ₹72,000 as the current engine specifies. `simple` in `src/lib/ctc.test.ts` already has these settings.
 
 1. **Default/reference regression:** `employerNps = 0`, `qualifyingDa = 0`, new regime. Eligible 80CCD(2) deduction ₹0; monthly take-home remains the existing ₹85,395 for this ₹12L fixture. Separately preserve the existing default ₹18L case at ₹1,22,045/month.
 2. **New regime still allows 80CCD(2):** contribution ₹60,000, other employer, no DA. Eligible deduction ₹60,000 (14% cap is ₹84,000); taxable income ₹9,64,140; total tax ₹0 under the existing 87A rebate; monthly cash take-home ₹80,395. Assert the deduction itself, not just zero tax.

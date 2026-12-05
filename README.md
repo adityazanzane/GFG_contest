@@ -44,10 +44,12 @@ There is no server. The production bundle is static HTML, CSS and JavaScript. Th
 - Surcharge tiers with marginal relief; 25% cap in the new regime, 37% only in the old.
 - Health and education cess at 4%.
 - Standard deduction: ₹75,000 (new), ₹50,000 (old).
+
+- Employer NPS (80CCD(2)): deductible in both regimes; the cap is 14% of basic plus qualifying DA in the new regime, and 14% for government or 10% for other employers in the old regime.
 - Employer PF 12% of basic, gratuity 4.81% of basic, employee PF 12% of basic.
 - Professional tax ₹2,400/year (configurable assumption).
 - HRA exemption: least of actual HRA, rent − 10% of basic, and 50% / 40% of basic by city.
-- Chapter VI-A caps: 80C ₹1.5L, 80D ₹25k (₹50k for seniors), 80CCD(1B) ₹50k, 24(b) ₹2L.
+- Old-regime deductions: 80C ₹1.5L, 80D ₹25k (₹50k for seniors), personal 80CCD(1B) ₹50k, 24(b) ₹2L. Employer NPS under 80CCD(2) is separately deductible in both regimes within its salary-based cap.
 
 Full derivation, edge cases, and statutory links: [`docs/TAX-RULES.md`](docs/TAX-RULES.md).
 
@@ -73,7 +75,7 @@ The domain layer has no React, DOM, network, or storage dependency. That is why 
 
 | Gate | Result |
 |---|---|
-| `npm test` | 39 tests across 4 suites, passing |
+| `npm test` | 47 tests across 4 suites, passing |
 | `npm run build` | strict TypeScript (`tsc --noEmit`) + Vite production build |
 | Lighthouse (desktop) | Accessibility 100 · Best Practices 100 · SEO 100 |
 | Runtime network calls | 0 |
@@ -106,7 +108,7 @@ This project runs through the eight-stage Build with Codex lifecycle — Underst
 - **Understand** — domain map traced before any code changed.
 - **Plan** — module boundaries and pinned tax behaviour agreed before implementation.
 - **Build** — pure engine modules with tests first.
-- **Verify** — 39 tests, strict TypeScript build, browser checks, Lighthouse 100.
+- **Verify** — 47 tests, strict TypeScript build, browser checks, Lighthouse 100.
 - **Review** — hostile QA pass on money maths and UI claims.
 - **Document** — README, AGENTS.md, docs/TAX-RULES.md, docs/architecture.svg.
 - **Ship** — CI, production build, deployment target.
@@ -121,7 +123,6 @@ The agent instructions live in [`AGENTS.md`](AGENTS.md); the stage-by-stage prom
 - Salaried individuals only. No business income, capital gains, or foreign income.
 - State professional tax varies; ₹2,400 is the common Maharashtra/Karnataka figure and is shown as an assumption.
 - Gratuity is modelled as an annual CTC component (4.81% of basic), not a payout on exit.
-- Employer NPS contribution under 80CCD(2) is not modelled yet.
 - Not tax advice. Verify against the latest Finance Act before making decisions.
 
 ## License

@@ -28,7 +28,10 @@ const BASIC_STEP = 0.005;
 
 function toOption(input: SalaryInput, breakdown: ReturnType<typeof computeSalary>): StructureOption {
   const retirement =
-    breakdown.employeePf + breakdown.employerPf + breakdown.gratuity;
+    breakdown.employeePf +
+    breakdown.employerPf +
+    breakdown.gratuity +
+    breakdown.employerNps;
   return {
     basicPercent: input.basicPercent,
     nps: input.nps,

@@ -44,15 +44,23 @@ export default function Assumptions({ breakdown }: { breakdown: SalaryBreakdown 
           available only in the old regime. Your exemption here: {formatINR(breakdown.hraExemption.exempt)}.
         </li>
         <li>
-          <strong>Deduction caps.</strong> 80C ₹1.5L, 80D ₹25k (₹50k from 60),
-          80CCD(1B) ₹50k, section 24(b) ₹2L. None of these apply in the new
-          regime.
+          <strong>Personal deduction caps.</strong> Under the old regime, 80C is
+          capped at ₹1.5L, 80D at ₹25k (₹50k from age 60), 80CCD(1B) at ₹50k,
+          and section 24(b) at ₹2L. These personal deductions do not apply in
+          the new regime.
+        </li>
+        <li>
+          <strong>Employer NPS.</strong> Employer contributions under 80CCD(2)
+          can be deducted in both regimes, up to 14% of basic plus qualifying
+          DA in the new regime, and 14% for government employers or 10% for
+          other employers in the old regime. Any excess remains taxable.
         </li>
         <li>
           <strong>Voluntary outflows.</strong> The headline take-home is before
-          the 80C / 80D / NPS / home-loan amounts you enter. Those reduce
+          personal 80C / 80D / NPS / home-loan amounts you enter. Those reduce
           taxable income, but the money itself is still yours to invest or
-          spend, so it is not subtracted from the headline number.
+          spend, so it is not subtracted from the headline number. Employer
+          NPS is shown separately as a retirement contribution.
         </li>
         <li>
           <strong>Variable pay.</strong> Spread evenly across the year for the
