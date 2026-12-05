@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# PayClear is a static, client-side calculator. There is no server-side data.

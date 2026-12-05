@@ -1,0 +1,43 @@
+{
+  "name": "payclear",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "PayClear turns an Indian CTC into real monthly take-home, compares tax regimes, and finds the salary structure that keeps more of your money. 100% client-side.",
+  "author": "Aditya Zanzane",
+  "license": "MIT",
+  "keywords": [
+    "india",
+    "salary",
+    "ctc",
+    "take-home",
+    "income-tax",
+    "new-regime",
+    "old-regime",
+    "hra",
+    "nps",
+    "privacy"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.3",
+    "vitest": "^3.2.4"
+  }
+}
