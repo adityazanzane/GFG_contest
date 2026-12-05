@@ -70,9 +70,11 @@ CTC
 └── Variable pay                    user input
 ```
 
-`grossSalary = CTC − employer PF − gratuity`. Variable pay is part of gross but
-not part of the monthly in-hand estimate, because it is paid later; the app shows
-both the annual figure and the monthly average.
+`grossSalary = CTC − employer PF − gratuity`. Variable pay is part of gross and
+of the annual take-home; the monthly in-hand figure spreads it evenly across the
+year, which is the app's modelling assumption (payments are treated as evenly
+spread). When variable pay is entered, it is capped at what remains of CTC after
+basic, HRA, employer PF and gratuity; the remainder becomes special allowance.
 
 Employee deductions from gross:
 
