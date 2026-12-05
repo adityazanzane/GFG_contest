@@ -16,6 +16,39 @@ describe("slabTax", () => {
   });
 });
 
+describe("FY 2025-26 slab table snapshot", () => {
+  it("pins every slab breakpoint and rate until the test is reviewed", () => {
+    expect(NEW_SLABS).toEqual([
+      { upTo: 400_000, rate: 0 },
+      { upTo: 800_000, rate: 0.05 },
+      { upTo: 1_200_000, rate: 0.1 },
+      { upTo: 1_600_000, rate: 0.15 },
+      { upTo: 2_000_000, rate: 0.2 },
+      { upTo: 2_400_000, rate: 0.25 },
+      { upTo: Infinity, rate: 0.3 },
+    ]);
+    expect(OLD_SLABS).toEqual({
+      under60: [
+        { upTo: 250_000, rate: 0 },
+        { upTo: 500_000, rate: 0.05 },
+        { upTo: 1_000_000, rate: 0.2 },
+        { upTo: Infinity, rate: 0.3 },
+      ],
+      senior: [
+        { upTo: 300_000, rate: 0 },
+        { upTo: 500_000, rate: 0.05 },
+        { upTo: 1_000_000, rate: 0.2 },
+        { upTo: Infinity, rate: 0.3 },
+      ],
+      superSenior: [
+        { upTo: 500_000, rate: 0 },
+        { upTo: 1_000_000, rate: 0.2 },
+        { upTo: Infinity, rate: 0.3 },
+      ],
+    });
+  });
+});
+
 describe("computeTax — new regime, FY 2025-26", () => {
   it("gives a full section 87A rebate at ₹12,00,000 taxable income", () => {
     const result = computeTax(1_200_000, "new");

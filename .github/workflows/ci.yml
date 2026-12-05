@@ -32,6 +32,18 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check distribution origins
+        run: npm run check:dist
+
+      - name: Install Chrome for Lighthouse CI
+        uses: browser-actions/setup-chrome@v2
+        id: setup-chrome
+
+      - name: Lighthouse CI budgets
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=./.lighthouserc.json
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:

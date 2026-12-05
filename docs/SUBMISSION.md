@@ -65,8 +65,11 @@ Open the live URL in a logged-out browser and check:
 - [ ] Switching to the old regime changes the number and the "best" badge.
 - [ ] The negotiator returns a CTC for ₹1,50,000/month.
 - [ ] "Apply best structure" changes the basic slider and the take-home figure.
-- [ ] DevTools Network: no third-party origins, no requests after load.
-- [ ] Lighthouse: accessibility, best practices, SEO all 100.
+- [ ] `npm run check:dist` passes: no unapproved external origins in built
+      assets and no external resource references in the document or styles.
+- [ ] Lighthouse CI passes the accessibility, best-practices, and SEO budgets
+      of 1.0 (`npx --yes @lhci/cli@0.15.1 autorun`). Reports stay on the local
+      filesystem; no Lighthouse dashboard or upload service is configured.
 - [ ] Resize to phone width: no horizontal scroll, cards stack.
 
 Screenshot each check into `docs/codex-evidence/screenshots/` with dates.
