@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 620" role="img" aria-labelledby="t d">
+  <title id="t">PayClear architecture</title>
+  <desc id="d">A static React app whose pure domain engine runs entirely in the browser, with no backend or network calls.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #f4f1e9; }
+      .panel { fill: #fffdf8; stroke: #e3ded2; stroke-width: 1.5; }
+      .engine { fill: #f1f7f3; stroke: #0f5132; stroke-width: 1.5; }
+      .dark { fill: #0f5132; }
+      .label { font-family: "Segoe UI", system-ui, sans-serif; fill: #14201b; }
+      .small { font-family: "Segoe UI", system-ui, sans-serif; fill: #56645d; }
+      .mono { font-family: "Cascadia Code", Consolas, monospace; fill: #0f5132; }
+      .ondark { font-family: "Segoe UI", system-ui, sans-serif; fill: #e9f4ee; }
+      .arrow { stroke: #8a9a90; stroke-width: 1.8; fill: none; marker-end: url(#head); }
+      .arrow-soft { stroke: #c9c2b3; stroke-width: 1.6; fill: none; stroke-dasharray: 5 5; marker-end: url(#headSoft); }
+    </style>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8a9a90"/>
+    </marker>
+    <marker id="headSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#c9c2b3"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1040" height="620"/>
+
+  <text class="label" x="40" y="52" font-size="24" font-weight="600">PayClear — runtime architecture</text>
+  <text class="small" x="40" y="76" font-size="13">Everything inside the dashed border ships to the browser. Nothing crosses the network.</text>
+
+  <rect x="34" y="98" width="700" height="470" rx="18" fill="none" stroke="#c9c2b3" stroke-width="1.6" stroke-dasharray="7 6"/>
+  <text class="small" x="52" y="124" font-size="11" letter-spacing="1.6">BROWSER · STATIC BUNDLE</text>
+
+  <!-- UI layer -->
+  <rect class="panel" x="58" y="144" width="300" height="396" rx="14"/>
+  <text class="label" x="76" y="174" font-size="12" font-weight="700" letter-spacing="1.4">UI LAYER · REACT 19</text>
+  <rect x="76" y="192" width="264" height="42" rx="9" fill="#f8f6ef" stroke="#e3ded2"/>
+  <text class="mono" x="90" y="218" font-size="12.5">App.tsx</text>
+  <text class="small" x="176" y="218" font-size="11">state + composition</text>
+
+  <rect x="76" y="248" width="264" height="34" rx="8" fill="#fbfaf5" stroke="#e3ded2"/>
+  <text class="mono" x="90" y="270" font-size="12">InputPanel</text>
+  <text class="small" x="232" y="270" font-size="10.5">inputs + sliders</text>
+
+  <rect x="76" y="290" width="264" height="34" rx="8" fill="#fbfaf5" stroke="#e3ded2"/>
+  <text class="mono" x="90" y="312" font-size="12">ResultsPanel · MoneyFlow</text>
+
+  <rect x="76" y="332" width="264" height="34" rx="8" fill="#fbfaf5" stroke="#e3ded2"/>
+  <text class="mono" x="90" y="354" font-size="12">RegimeCompare</text>
+
+  <rect x="76" y="374" width="264" height="34" rx="8" fill="#fbfaf5" stroke="#e3ded2"/>
+  <text class="mono" x="90" y="396" font-size="12">SlabTable</text>
+
+  <rect x="76" y="416" width="264" height="34" rx="8" fill="#fbfaf5" stroke="#e3ded2"/>
+  <text class="mono" x="90" y="438" font-size="12">ToolsPanel</text>
+
+  <rect x="76" y="458" width="264" height="34" rx="8" fill="#fbfaf5" stroke="#e3ded2"/>
+  <text class="mono" x="90" y="480" font-size="12">Assumptions</text>
+
+  <text class="small" x="76" y="518" font-size="10.5">No business logic lives here.</text>
+
+  <!-- Engine -->
+  <rect class="engine" x="402" y="144" width="306" height="396" rx="14"/>
+  <text class="label" x="420" y="174" font-size="12" font-weight="700" letter-spacing="1.4">DOMAIN ENGINE · PURE TS</text>
+
+  <rect x="420" y="192" width="270" height="52" rx="9" fill="#fffdf8" stroke="#cfe0d5"/>
+  <text class="mono" x="434" y="214" font-size="12.5">tax.ts</text>
+  <text class="small" x="434" y="232" font-size="10.5">slabs · 87A · surcharge · cess</text>
+
+  <rect x="420" y="252" width="270" height="52" rx="9" fill="#fffdf8" stroke="#cfe0d5"/>
+  <text class="mono" x="434" y="274" font-size="12.5">ctc.ts</text>
+  <text class="small" x="434" y="292" font-size="10.5">CTC split · HRA · deductions</text>
+
+  <rect x="420" y="312" width="270" height="46" rx="9" fill="#fffdf8" stroke="#cfe0d5"/>
+  <text class="mono" x="434" y="340" font-size="12.5">negotiator.ts</text>
+  <text class="small" x="552" y="340" font-size="10.5">target → CTC</text>
+
+  <rect x="420" y="366" width="270" height="46" rx="9" fill="#fffdf8" stroke="#cfe0d5"/>
+  <text class="mono" x="434" y="394" font-size="12.5">optimizer.ts</text>
+  <text class="small" x="546" y="394" font-size="10.5">basic % sweep</text>
+
+  <rect x="420" y="420" width="270" height="40" rx="9" fill="#fffdf8" stroke="#cfe0d5"/>
+  <text class="mono" x="434" y="445" font-size="12.5">format.ts</text>
+
+  <text class="small" x="420" y="486" font-size="10.5">No React. No DOM. No I/O.</text>
+  <text class="small" x="420" y="504" font-size="10.5">Deterministic: same input, same output.</text>
+
+  <!-- Tests -->
+  <rect class="panel" x="58" y="560" width="650" height="40" rx="10"/>
+  <text class="mono" x="76" y="585" font-size="11.5">vitest</text>
+  <text class="small" x="140" y="585" font-size="11">35 tests pinning slabs, rebate, marginal relief, HRA, regime choice, optimiser, negotiator</text>
+
+  <!-- Arrows -->
+  <path class="arrow" d="M322 340 H 396"/>
+  <path class="arrow-soft" d="M558 540 V 548"/>
+  <path class="arrow-soft" d="M208 540 V 548"/>
+
+  <!-- Right column -->
+  <rect class="dark" x="770" y="144" width="230" height="130" rx="16"/>
+  <text class="ondark" x="792" y="176" font-size="12.5" font-weight="700" letter-spacing="1.2">NO BACKEND</text>
+  <text class="ondark" x="792" y="202" font-size="11.5" opacity="0.9">Static HTML/CSS/JS.</text>
+  <text class="ondark" x="792" y="220" font-size="11.5" opacity="0.9">No API, no database,</text>
+  <text class="ondark" x="792" y="238" font-size="11.5" opacity="0.9">no analytics, no cookies.</text>
+  <text class="ondark" x="792" y="262" font-size="10.5" opacity="0.7">0 runtime network calls</text>
+
+  <rect class="panel" x="770" y="292" width="230" height="118" rx="14"/>
+  <text class="label" x="788" y="318" font-size="11.5" font-weight="700" letter-spacing="1.2">BUILD</text>
+  <text class="small" x="788" y="340" font-size="11">tsc --noEmit</text>
+  <text class="small" x="788" y="360" font-size="11">vite build → dist/</text>
+  <text class="small" x="788" y="380" font-size="11">~77 kB gzipped JS</text>
+  <text class="small" x="788" y="398" font-size="10.5">Deploy: Vercel / Netlify / Pages</text>
+
+  <rect class="panel" x="770" y="428" width="230" height="112" rx="14"/>
+  <text class="label" x="788" y="454" font-size="11.5" font-weight="700" letter-spacing="1.2">USER DATA</text>
+  <text class="small" x="788" y="478" font-size="11">Lives in React state.</text>
+  <text class="small" x="788" y="498" font-size="11">Never persisted.</text>
+  <text class="small" x="788" y="518" font-size="11">Leaves on tab close.</text>
+
+  <path class="arrow" d="M708 209 H 764"/>
+  <text class="small" x="716" y="200" font-size="10">ships as</text>
+</svg>
