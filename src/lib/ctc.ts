@@ -159,7 +159,9 @@ export function decomposeCtc(input: SalaryInput) {
   const hra = roundRupee(basic * (input.city === "metro" ? 0.5 : 0.4));
   const employerPf = roundRupee(basic * EMPLOYER_PF_RATE);
   const gratuity = roundRupee(basic * GRATUITY_RATE);
-  const variablePay = roundRupee(clamp(input.variablePay, 0, annualCtc));
+  const variablePay = roundRupee(
+    clamp(input.variablePay, 0, maxVariablePay({ ...input, annualCtc }))
+  );
   const specialAllowance = Math.max(
     0,
     roundRupee(annualCtc - basic - hra - employerPf - gratuity - variablePay)
@@ -177,6 +179,20 @@ export function decomposeCtc(input: SalaryInput) {
     grossSalary,
     employerContribution: employerPf + gratuity,
   };
+}
+
+/**
+ * Variable pay is part of CTC, so it cannot exceed what is left after basic,
+ * HRA, employer PF and gratuity. Without this cap the components would add up
+ * to more than the package itself.
+ */
+export function maxVariablePay(input: SalaryInput): number {
+  const annualCtc = Math.max(0, input.annualCtc);
+  const basic = roundRupee(annualCtc * clamp(input.basicPercent, 0, 1));
+  const hra = roundRupee(basic * (input.city === "metro" ? 0.5 : 0.4));
+  const employerPf = roundRupee(basic * EMPLOYER_PF_RATE);
+  const gratuity = roundRupee(basic * GRATUITY_RATE);
+  return Math.max(0, annualCtc - basic - hra - employerPf - gratuity);
 }
 
 export function computeSalary(input: SalaryInput): SalaryBreakdown {

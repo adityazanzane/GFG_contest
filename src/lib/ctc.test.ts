@@ -4,6 +4,7 @@ import {
   computeHraExemption,
   computeSalary,
   decomposeCtc,
+  maxVariablePay,
   DEFAULT_INPUT,
   PROFESSIONAL_TAX,
   type SalaryInput,
@@ -144,5 +145,54 @@ describe("regime comparison", () => {
 
     expect(comparison.better).toBe("new");
     expect(comparison.annualSavings).toBeGreaterThan(0);
+  });
+});
+
+describe("variable pay", () => {
+  it("caps variable pay at what is left of CTC", () => {
+    const input: SalaryInput = {
+      ...DEFAULT_INPUT,
+      annualCtc: 1_800_000,
+      basicPercent: 0.4,
+      variablePay: 1_800_000,
+    };
+
+    const parts = decomposeCtc(input);
+    const cap = maxVariablePay(input);
+
+    expect(parts.variablePay).toBe(cap);
+    expect(parts.specialAllowance).toBe(0);
+    expect(
+      parts.basic +
+        parts.hra +
+        parts.specialAllowance +
+        parts.employerPf +
+        parts.gratuity +
+        parts.variablePay
+    ).toBe(1_800_000);
+  });
+
+  it("keeps gross plus employer contributions equal to CTC", () => {
+    const input: SalaryInput = {
+      ...DEFAULT_INPUT,
+      annualCtc: 2_400_000,
+      basicPercent: 0.5,
+      variablePay: 300_000,
+    };
+
+    const parts = decomposeCtc(input);
+    expect(parts.grossSalary + parts.employerPf + parts.gratuity).toBe(
+      parts.annualCtc
+    );
+  });
+
+  it("never reports take-home above CTC", () => {
+    const breakdown = computeSalary({
+      ...DEFAULT_INPUT,
+      annualCtc: 1_800_000,
+      variablePay: 1_800_000,
+    });
+
+    expect(breakdown.monthlyTakeHome).toBeLessThan(1_800_000 / 12);
   });
 });

@@ -1,4 +1,4 @@
-import type { SalaryInput } from "../lib/ctc";
+import { maxVariablePay, type SalaryInput } from "../lib/ctc";
 import { formatINR } from "../lib/format";
 
 interface Props {
@@ -114,7 +114,15 @@ export default function InputPanel({ value, onChange, onReset }: Props) {
         min={300_000}
         max={50_000_000}
         step={50_000}
-        onChange={(annualCtc) => patch({ annualCtc })}
+        onChange={(annualCtc) =>
+          patch({
+            annualCtc,
+            variablePay: Math.min(
+              value.variablePay,
+              maxVariablePay({ ...value, annualCtc })
+            ),
+          })
+        }
       />
 
       <label className="field">
@@ -143,7 +151,7 @@ export default function InputPanel({ value, onChange, onReset }: Props) {
         hint="part of CTC"
         value={value.variablePay}
         min={0}
-        max={Math.max(0, value.annualCtc)}
+        max={Math.max(0, maxVariablePay(value))}
         step={10_000}
         onChange={(variablePay) => patch({ variablePay })}
       />
