@@ -77,12 +77,12 @@ The statutory deduction cap is not the input maximum. Compute it from `(basic + 
 Use this shared fixture unless stated otherwise: CTC ₹12,00,000; basic 50% (₹6,00,000); metro; rent ₹0; age 30; employee PF ₹72,000; employer PF ₹72,000; gratuity ₹28,860; HRA ₹3,00,000; no variable pay or voluntary deductions. The pre-NPS cash gross is ₹10,99,140. `simple` in `src/lib/ctc.test.ts` already has these settings.
 
 1. **Default/reference regression:** `employerNps = 0`, `qualifyingDa = 0`, new regime. Eligible 80CCD(2) deduction ₹0; monthly take-home remains the existing ₹85,395 for this ₹12L fixture. Separately preserve the existing default ₹18L case at ₹1,22,045/month.
-2. **New regime still allows 80CCD(2):** contribution ₹60,000, other employer, no DA. Eligible deduction ₹60,000 (14% cap is ₹84,000); taxable income ₹9,64,140; total tax ₹0 under the existing 87A rebate; monthly cash take-home ₹81,395. Assert the deduction itself, not just zero tax.
-3. **Old regime, other employer at 10% cap:** contribution ₹60,000, no DA. Eligible deduction ₹60,000; taxable income ₹9,86,740; tax ₹1,14,242; monthly take-home ₹70,208.
-4. **Old regime, other employer above cap:** contribution ₹84,000, no DA. Eligible deduction remains ₹60,000; ₹24,000 excess is taxable; taxable income ₹9,86,740; tax ₹1,14,242; monthly take-home ₹68,875.
-5. **Old regime, government employer at 14% cap:** contribution ₹84,000, no DA. Eligible deduction ₹84,000; taxable income ₹9,62,740; tax ₹1,09,250; monthly take-home ₹69,374.
+2. **New regime still allows 80CCD(2):** contribution ₹60,000, other employer, no DA. Eligible deduction ₹60,000 (14% cap is ₹84,000); taxable income ₹9,64,140; total tax ₹0 under the existing 87A rebate; monthly cash take-home ₹80,395. Assert the deduction itself, not just zero tax.
+3. **Old regime, other employer at 10% cap:** contribution ₹60,000, no DA. Eligible deduction ₹60,000; taxable income ₹9,14,740; tax ₹99,265.92; monthly take-home ₹72,123.
+4. **Old regime, other employer above cap:** contribution ₹84,000, no DA. Eligible deduction remains ₹60,000; ₹24,000 excess is taxable; taxable income ₹9,14,740; tax ₹99,265.92; monthly take-home ₹70,123.
+5. **Old regime, government employer at 14% cap:** contribution ₹84,000, no DA. Eligible deduction ₹84,000; taxable income ₹8,90,740; tax ₹94,273.92; monthly take-home ₹70,539.
 6. **New regime, contribution exceeds its cap:** contribution ₹1,20,000, other employer, no DA. Eligible deduction ₹84,000; excess ₹36,000 remains taxable; taxable income ₹9,40,140; total tax ₹0 under 87A; monthly take-home ₹75,395.
-7. **Qualifying DA counts in the salary cap and CTC:** qualifying DA ₹60,000 and employer NPS ₹66,000, old regime, other employer. Salary base is ₹6,60,000; eligible deduction ₹66,000; taxable income ₹9,80,740; tax ₹1,12,994; monthly take-home ₹70,479. Assert CTC components sum to ₹12,00,000 and cash gross is ₹10,33,140.
+7. **Qualifying DA counts in the salary cap and CTC:** qualifying DA ₹60,000 and employer NPS ₹66,000, old regime, other employer. Salary base is ₹6,60,000; eligible deduction ₹66,000; taxable income ₹9,08,740; tax ₹98,017.92; monthly take-home ₹71,727. Assert CTC components sum to ₹12,00,000 and cash gross is ₹10,33,140.
 
 Expected figures use the current checked-in FY 2025–26 tax functions, existing ₹2,400 professional-tax assumption, and the rules linked above. These are plan expectations; implementation must add the tests first and retain them unless a statutory correction is documented and approved.
 
