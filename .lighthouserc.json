@@ -3,7 +3,10 @@
     "collect": {
       "staticDistDir": "./dist",
       "url": ["http://localhost/"],
-      "numberOfRuns": 1
+      "numberOfRuns": 1,
+      "settings": {
+        "chromeFlags": "--no-sandbox"
+      }
     },
     "assert": {
       "assertions": {
