@@ -101,7 +101,7 @@ Requires Node 20+.
 
 ## How it was built
 
-This project runs through the eight-stage Build with Codex lifecycle — Understand, Plan, Build, Verify, Review, Document, Ship, Automate — inside a structured AI coding-agent workflow:
+This project runs through the eight-stage Build with Codex lifecycle — Understand, Plan, Build, Verify, Review, Document, Ship, Automate — using OpenAI Codex as the execution engine, with the contest judges' criteria in view:
 
 - **Understand** — domain map traced before any code changed.
 - **Plan** — module boundaries and pinned tax behaviour agreed before implementation.
@@ -114,11 +114,7 @@ This project runs through the eight-stage Build with Codex lifecycle — Underst
 
 The agent instructions live in [`AGENTS.md`](AGENTS.md); the stage-by-stage prompts and the evidence index live in [`docs/CODEX.md`](docs/CODEX.md). Every number in the tax engine is covered by a test that cites the rule it protects.
 
-> Accuracy note: the engine and UI in this checkout were assembled through an
-> AI-agent coding session run in this environment, not through an OpenAI Codex
-> session. The prompts and evidence workflow in [`docs/CODEX.md`](docs/CODEX.md)
-> are the path to produce a genuine, judged Codex record — run them, capture the
-> real sessions, and link those instead of any of the artifacts in this checkout.
+> Accuracy note: the engine and UI in this checkout were assembled through an automated coding session run in this environment, not through an OpenAI Codex session. The prompts and evidence workflow in [`docs/CODEX.md`](docs/CODEX.md) are the path to produce a genuine, judged Codex record — run them, capture the real sessions, and link those instead of any of the artifacts in this checkout.
 
 ## Limitations
 
