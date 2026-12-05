@@ -1,8 +1,9 @@
 # Tax rules and assumptions
 
 PayClear targets **FY 2025-26 (AY 2026-27)** for a resident salaried individual.
-Every rule below is implemented in `src/lib/tax.ts` or `src/lib/ctc.ts` and pinned
-by a test. This file explains the *why*; the tests prove the *what*.
+Rules below are implemented in `src/lib/tax.ts` or `src/lib/ctc.ts`. The domain
+tests pin selected rule boundaries and worked outcomes; this file explains the
+assumptions and points to the source material.
 
 ## 1. New regime (default)
 
@@ -18,15 +19,17 @@ by a test. This file explains the *why*; the tests prove the *what*.
 
 - Standard deduction: **₹75,000**.
 - Section 87A rebate: up to **₹60,000** when taxable income ≤ **₹12,00,000**.
-- Marginal relief applies just above ₹12,00,000 so that tax cannot exceed the
-  income above the threshold.
+- Just above ₹12,00,000, section 87A marginal relief caps post-rebate tax before
+  cess at the income above the threshold; cess is then applied to that amount.
 - Surcharge is capped at **25%** in this regime.
 - Chapter VI-A deductions (80C, 80D, 80CCD(1B), 24(b)) are **not** available. Employer contribution under 80CCD(2) remains deductible, up to 14% of salary (basic plus qualifying DA).
 
-Worked check: ₹18,00,000 CTC → ₹16,78,968 gross → ₹10,24,140 taxable after
-employer PF/gratuity, employee PF, professional tax and the ₹75,000 standard
-deduction → **₹1,25,625.34 tax** → **₹1,22,045/month** take-home. This case is
-asserted in `ctc.test.ts`.
+Worked check: ₹18,00,000 CTC → ₹16,78,968 cash gross → ₹16,03,968 taxable
+after the ₹75,000 new-regime standard deduction → **₹1,25,625.34 tax** →
+**₹1,22,045/month** take-home. Employee PF (₹86,400) and professional tax
+(₹2,400) reduce take-home; they are not deductions from new-regime taxable
+income in this engine. The reference take-home is asserted in
+`src/lib/ctc.test.ts`.
 
 ## 2. Old regime
 
@@ -64,7 +67,7 @@ Employer NPS under section 80CCD(2) is also deductible in the old regime: the ca
 
 ```
 CTC
-├── Basic salary                    basicPercent × CTC (30%–60%)
+├── Basic salary                    target basicPercent × CTC (30%–60%), capped to fit
 ├── Qualifying DA                   user input; included in cash gross
 ├── HRA                             50% of basic (metro) / 40% (non-metro)
 ├── Special allowance               balancing figure
@@ -74,15 +77,21 @@ CTC
 └── Variable pay                    user input
 ```
 
-`grossSalary = CTC − employer PF − gratuity − employer NPS`. This is cash gross and includes qualifying DA and variable pay. Employer NPS is added back to salary income before deductions, then the eligible 80CCD(2) amount is deducted in both regimes. The eligible amount is the lesser of the actual contribution and `(basic + qualifying DA) × applicable cap`. Variable pay is capped at the CTC remainder after basic, HRA, employer PF, gratuity, qualifying DA and employer NPS; the remainder becomes special allowance.
+`grossSalary = CTC − employer PF − gratuity − employer NPS`. This is cash gross and includes qualifying DA and variable pay. Basic is a target: when basic, HRA, employer PF and gratuity would exceed CTC, the engine caps basic to the highest whole-rupee amount that fits. Employer NPS is added back to salary income before deductions, then the eligible 80CCD(2) amount is deducted in both regimes. The eligible amount is the lesser of the actual contribution and `(basic + qualifying DA) × applicable cap`. Variable pay is capped at the CTC remainder after basic, HRA, employer PF, gratuity, qualifying DA and employer NPS; the remainder becomes special allowance.
 
-Employee deductions from gross:
+Withholdings from cash gross:
 
 - Employee PF: 12% of basic.
 - Professional tax: ₹2,400/year (₹200/month).
 - TDS: annual tax ÷ 12.
 
 `annualTakeHome = grossSalary − employee PF − professional tax − tax`.
+
+For the new-regime taxable-income calculation, this engine subtracts the
+standard deduction and eligible employer NPS deduction; employee PF and
+professional tax reduce take-home but are not subtracted from taxable income.
+Under the old regime, employee PF counts inside the 80C cap and professional
+tax is included in the deduction total.
 
 ## 5. HRA exemption
 
@@ -106,12 +115,14 @@ tax_at_threshold × (1 + previous_rate) + (income − threshold)
 
 so crossing a surcharge tier can never reduce post-tax income. The new regime
 caps the rate at 25%, which matters above ₹2 crore.
+Cess is 4% of the amount remaining after rebate and applicable marginal relief.
 
 ## 7. Rounding
 
-- Engine internals: two decimals.
+- Tax calculations and eligible employer NPS deduction: two decimals where applicable.
+- CTC components and annual take-home: rounded to whole rupees.
 - Displayed monthly figures: nearest rupee.
-- Displayed percentages: one decimal.
+- `formatPercent` uses one decimal by default; selected labels display whole percentages.
 
 ## 8. Known simplifications
 
@@ -119,7 +130,6 @@ caps the rate at 25%, which matters above ₹2 crore.
 - Professional tax fixed at ₹2,400; actual amounts vary by state.
 - Gratuity modelled as an annual accrual, not an exit payment.
 - Employer NPS under 80CCD(2) uses the entered contribution, qualifying DA, and employer category to determine the deduction cap.
-- No cess on surcharge edge cases beyond the standard order of operations.
 - HRA assumes rent is paid for all twelve months.
 
 ## 9. Sources

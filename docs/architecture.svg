@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 620" role="img" aria-labelledby="t d">
   <title id="t">PayClear architecture</title>
-  <desc id="d">A static React app whose pure domain engine runs entirely in the browser, with no backend or network calls.</desc>
+  <desc id="d">A static React app whose pure domain engine runs in the browser. Official-source links navigate externally only when selected.</desc>
 
   <defs>
     <style>
@@ -26,7 +26,7 @@
   <rect class="bg" width="1040" height="620"/>
 
   <text class="label" x="40" y="52" font-size="24" font-weight="600">PayClear — runtime architecture</text>
-  <text class="small" x="40" y="76" font-size="13">Everything inside the dashed border ships to the browser. Nothing crosses the network.</text>
+  <text class="small" x="40" y="76" font-size="13">Calculations run in-browser; only user-selected official-source links navigate externally.</text>
 
   <rect x="34" y="98" width="700" height="470" rx="18" fill="none" stroke="#c9c2b3" stroke-width="1.6" stroke-dasharray="7 6"/>
   <text class="small" x="52" y="124" font-size="11" letter-spacing="1.6">BROWSER · STATIC BUNDLE</text>
@@ -69,7 +69,7 @@
 
   <rect x="420" y="252" width="270" height="52" rx="9" fill="#fffdf8" stroke="#cfe0d5"/>
   <text class="mono" x="434" y="274" font-size="12.5">ctc.ts</text>
-  <text class="small" x="434" y="292" font-size="10.5">CTC split · HRA · deductions</text>
+  <text class="small" x="434" y="292" font-size="10.5">CTC split · HRA · DA · employer NPS · deductions</text>
 
   <rect x="420" y="312" width="270" height="46" rx="9" fill="#fffdf8" stroke="#cfe0d5"/>
   <text class="mono" x="434" y="340" font-size="12.5">negotiator.ts</text>
@@ -77,7 +77,7 @@
 
   <rect x="420" y="366" width="270" height="46" rx="9" fill="#fffdf8" stroke="#cfe0d5"/>
   <text class="mono" x="434" y="394" font-size="12.5">optimizer.ts</text>
-  <text class="small" x="546" y="394" font-size="10.5">basic % sweep</text>
+  <text class="small" x="546" y="394" font-size="10.5">basic target sweep · CTC cap</text>
 
   <rect x="420" y="420" width="270" height="40" rx="9" fill="#fffdf8" stroke="#cfe0d5"/>
   <text class="mono" x="434" y="445" font-size="12.5">format.ts</text>
@@ -88,7 +88,7 @@
   <!-- Tests -->
   <rect class="panel" x="58" y="560" width="650" height="40" rx="10"/>
   <text class="mono" x="76" y="585" font-size="11.5">vitest</text>
-  <text class="small" x="140" y="585" font-size="11">47 tests pinning slabs, rebate, marginal relief, HRA, regime choice, optimiser, negotiator</text>
+  <text class="small" x="140" y="585" font-size="11">50 tests across tax, CTC, optimiser and negotiator modules</text>
 
   <!-- Arrows -->
   <path class="arrow" d="M322 340 H 396"/>
@@ -100,14 +100,14 @@
   <text class="ondark" x="792" y="176" font-size="12.5" font-weight="700" letter-spacing="1.2">NO BACKEND</text>
   <text class="ondark" x="792" y="202" font-size="11.5" opacity="0.9">Static HTML/CSS/JS.</text>
   <text class="ondark" x="792" y="220" font-size="11.5" opacity="0.9">No API, no database,</text>
-  <text class="ondark" x="792" y="238" font-size="11.5" opacity="0.9">no analytics, no cookies.</text>
-  <text class="ondark" x="792" y="262" font-size="10.5" opacity="0.7">0 runtime network calls</text>
+  <text class="ondark" x="792" y="238" font-size="11.5" opacity="0.9">no analytics or salary storage.</text>
+  <text class="ondark" x="792" y="262" font-size="10.5" opacity="0.7">No automatic API calls</text>
 
   <rect class="panel" x="770" y="292" width="230" height="118" rx="14"/>
   <text class="label" x="788" y="318" font-size="11.5" font-weight="700" letter-spacing="1.2">BUILD</text>
   <text class="small" x="788" y="340" font-size="11">tsc --noEmit</text>
   <text class="small" x="788" y="360" font-size="11">vite build → dist/</text>
-  <text class="small" x="788" y="380" font-size="11">~77 kB gzipped JS</text>
+  <text class="small" x="788" y="380" font-size="11">~78 kB gzipped JS</text>
   <text class="small" x="788" y="398" font-size="10.5">Deploy: Vercel / Netlify / Pages</text>
 
   <rect class="panel" x="770" y="428" width="230" height="112" rx="14"/>
