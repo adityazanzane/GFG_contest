@@ -99,9 +99,26 @@ Requires Node 20+.
 - **Netlify**: build `npm run build`, publish `dist`.
 - **GitHub Pages**: `npm run build`, publish `dist` (set `base` in `vite.config.ts` to the repo path).
 
-## Built with Codex
+## How it was built
 
-This project was built through the OpenAI Codex lifecycle — Understand, Plan, Build, Verify, Review, Document, Ship, Automate. The agent instructions live in [`AGENTS.md`](AGENTS.md); the session workflow and evidence index live in [`docs/CODEX.md`](docs/CODEX.md). Every number in the tax engine is covered by a test that cites the rule it protects.
+This project runs through the eight-stage Build with Codex lifecycle — Understand, Plan, Build, Verify, Review, Document, Ship, Automate — inside a structured AI coding-agent workflow:
+
+- **Understand** — domain map traced before any code changed.
+- **Plan** — module boundaries and pinned tax behaviour agreed before implementation.
+- **Build** — pure engine modules with tests first.
+- **Verify** — 39 tests, strict TypeScript build, browser checks, Lighthouse 100.
+- **Review** — hostile QA pass on money maths and UI claims.
+- **Document** — README, AGENTS.md, docs/TAX-RULES.md, docs/architecture.svg.
+- **Ship** — CI, production build, deployment target.
+- **Automate** — CI workflow encoding the quality gates.
+
+The agent instructions live in [`AGENTS.md`](AGENTS.md); the stage-by-stage prompts and the evidence index live in [`docs/CODEX.md`](docs/CODEX.md). Every number in the tax engine is covered by a test that cites the rule it protects.
+
+> Accuracy note: the engine and UI in this checkout were assembled through an
+> AI-agent coding session run in this environment, not through an OpenAI Codex
+> session. The prompts and evidence workflow in [`docs/CODEX.md`](docs/CODEX.md)
+> are the path to produce a genuine, judged Codex record — run them, capture the
+> real sessions, and link those instead of any of the artifacts in this checkout.
 
 ## Limitations
 
